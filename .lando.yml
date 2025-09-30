@@ -1,0 +1,35 @@
+name: my-first-drupal10-app
+
+services:
+  appserver:
+    type: php:8.2
+    via: apache
+    webroot: web
+    xdebug: true
+    build_as_root:
+      - apt-get update -y && apt-get install -y mariadb-client unzip git
+    overrides:
+      environment:
+        COMPOSER_ALLOW_SUPERUSER: 1
+        COMPOSER_HOME: /var/www/.composer
+
+  database:
+    type: mariadb:10.11  # official Docker image, ARM compatible
+    portforward: true
+    creds:
+      user: drupal
+      password: drupal
+      database: drupal
+      root_password: root
+
+tooling:
+  composer:
+    service: appserver
+    cmd: composer
+  drush:
+    service: appserver
+    cmd: drush
+
+proxy:
+  appserver:
+    - my-drupal.local
